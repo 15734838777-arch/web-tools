@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>没事六一下 · 小六壬占卜</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Noto Serif SC','KaiTi','STKaiti','STSong','SimSun',serif;
+    color:#2c2416;min-height:100vh;min-height:100dvh;
+    background:#f5efe6;
+  }
+
+  /* 中式背景 - 宣纸纹理 */
+  .bg{
+    position:fixed;inset:0;z-index:-1;
+    background:
+      /* 远山 */
+      radial-gradient(ellipse 120% 30% at 10% 70%, rgba(120,140,150,.08) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 25% at 85% 75%, rgba(100,120,130,.06) 0%, transparent 60%),
+      /* 墨渍效果 */
+      radial-gradient(circle 80px at 15% 25%, rgba(60,50,40,.04) 0%, transparent 100%),
+      radial-gradient(circle 100px at 75% 40%, rgba(60,50,40,.03) 0%, transparent 100%),
+      radial-gradient(circle 60px at 90% 85%, rgba(60,50,40,.03) 0%, transparent 100%),
+      /* 宣纸底色 */
+      linear-gradient(180deg, #f5efe6 0%, #ede4d8 50%, #f0e8dc 100%);
+  }
+
+  /* 中式边框花纹点缀 */
+  .pattern-top{
+    position:fixed;top:0;left:0;right:0;height:6px;z-index:0;
+    background:linear-gradient(90deg,
+      transparent 0%, #c8a87c 15%, #c8a87c 20%, transparent 20%,
+      transparent 35%, #c8a87c 50%, #c8a87c 55%, transparent 55%,
+      transparent 70%, #c8a87c 85%, #c8a87c 90%, transparent 100%
+    );
+    opacity:.3;
+  }
+
+  /* 云纹装饰 */
+  .cloud-decoration{
+    position:fixed;pointer-events:none;z-index:0;opacity:.06;
+    font-size:200px;color:#8a7a6a;
+  }
+  .cloud-1{top:-20px;right:-30px;transform:rotate(15deg)}
+  .cloud-2{bottom:-40px;left:-40px;transform:rotate(-10deg)}
+
+  .container{max-width:420px;margin:0 auto;padding:16px;position:relative;z-index:1}
+
+  /* 头部 */
+  .header{
+    text-align:center;padding:24px 0 16px;
+    position:relative;
+  }
+  /* 圆形印章效果 */
+  .header::after{
+    content:'占';position:absolute;top:20px;right:20px;
+    width:36px;height:36px;border:2px solid #c0392b;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#c0392b;font-size:14px;font-weight:700;
+    transform:rotate(-8deg);opacity:.6;
+  }
+  .logo{font-size:40px;display:block;margin-bottom:4px}
+  .header h1{
+    font-size:32px;font-weight:900;letter-spacing:6px;
+    color:#3a2a1a;
+    font-family:'Noto Serif SC','KaiTi','STKaiti',serif;
+  }
+  .sub{color:#8a7a6a;font-size:13px;margin-top:6px;letter-spacing:1px}
+  .sub span{
+    display:inline-block;border:1px solid #c8a87c;
+    padding:2px 14px;font-size:11px;color:#8a7a6a;
+    margin-top:4px;letter-spacing:0;
+  }
+
+  .card{
+    background:rgba(245,240,230,.85);
+    backdrop-filter:blur(8px);
+    border:1px solid rgba(200,168,124,.25);
+    border-radius:4px;padding:20px;margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(60,50,40,.06);
+    position:relative;
+  }
+
+  /* 中文标题装饰线 */
+  .card-title{
+    font-size:15px;font-weight:700;color:#5a4a3a;
+    margin-bottom:14px;display:flex;align-items:center;gap:8px;
+    font-family:'Noto Serif SC','KaiTi',serif;
+    border-bottom:1px solid rgba(200,168,124,.2);
+    padding-bottom:10px;
+  }
+
+  /* 表单 */
+  .fg{margin-bottom:14px}
+  .fg label{display:block;font-size:12px;color:#8a7a6a;margin-bottom:5px;letter-spacing:1px}
+  .fg textarea,.fg input,.fg select{
+    width:100%;padding:10px 14px;border-radius:2px;
+    background:rgba(255,255,255,.5);
+    border:1px solid #d4c8b8;
+    color:#2c2416;font-size:15px;font-family:inherit;
+    outline:none;transition:.2s;resize:none;
+  }
+  .fg textarea:focus,.fg input:focus,.fg select:focus{
+    border-color:#c8a87c;background:rgba(255,255,255,.8);
+    box-shadow:0 0 0 2px rgba(200,168,124,.15);
+  }
+  .fg textarea{min-height:68px;font-family:inherit}
+  .fg .hint{font-size:11px;color:#aaa090;margin-top:4px}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .btn{
+    width:100%;padding:13px;border:none;
+    font-size:16px;font-weight:700;font-family:inherit;
+    cursor:pointer;transition:.2s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-pri{
+    background:#8b4513;color:#f5efe6;
+    box-shadow:0 2px 8px rgba(139,69,19,.25);
+    letter-spacing:4px;
+  }
+  .btn-pri:active{transform:scale(.97);background:#6b3410}
+  .btn-pri:disabled{opacity:.4}
+
+  .btn-sec{
+    background:transparent;
+    border:1px solid #d4c8b8;color:#8a7a6a;margin-top:10px;
+  }
+  .btn-sec:hover{background:rgba(200,168,124,.1)}
+
+  /* 加载 */
+  .loading{display:none;text-align:center;padding:40px 0}
+  .loading.show{display:block}
+  .spinner{width:40px;height:40px;margin:0 auto 16px;border:2px solid rgba(139,69,19,.12);border-top-color:#8b4513;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading p{color:#8a7a6a;font-size:14px;font-family:'Noto Serif SC',serif}
+
+  /* 结果 */
+  .result{display:none}
+  .result.show{display:block;animation:up .5s ease}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .hidden{display:none!important}
+
+  /* 卦象展示 */
+  .gua-display{text-align:center;padding:16px 0 10px}
+  .gua-icon{font-size:60px;display:block;margin-bottom:6px}
+  .gua-name{
+    font-size:34px;font-weight:900;letter-spacing:8px;
+    color:#3a2a1a;font-family:'Noto Serif SC',serif;
+  }
+  .gua-type{
+    display:inline-block;padding:2px 18px;margin-top:8px;
+    font-size:12px;font-weight:700;letter-spacing:2px;
+    font-family:'Noto Serif SC',serif;
+  }
+  .gua-type.ji{background:rgba(139,69,19,.08);color:#5a3a1a;border:1px solid rgba(139,69,19,.2)}
+  .gua-type.xiong{background:rgba(192,57,43,.08);color:#a03020;border:1px solid rgba(192,57,43,.2)}
+  .gua-type.zhong{background:rgba(200,168,124,.2);color:#7a6a4a;border:1px solid rgba(200,168,124,.3)}
+
+  .gua-detail{background:rgba(255,255,255,.3);padding:14px;margin-top:10px}
+  .gua-detail .line{font-size:13px;color:#5a4a3a;line-height:1.8;margin-bottom:3px}
+  .gua-detail .line b{color:#3a2a1a}
+
+  .gua-shi{
+    background:rgba(255,255,255,.3);
+    border-left:3px solid #8b4513;
+    padding:14px;margin-top:8px;
+    font-size:14px;line-height:1.9;color:#3a2a1a;
+    font-family:inherit;
+  }
+  .gua-shi .label{font-size:11px;color:#8a7a6a;font-weight:700;margin-bottom:6px;letter-spacing:1px}
+
+  .info-bar{display:flex;justify-content:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+  .info-bar span{
+    background:rgba(255,255,255,.2);padding:3px 14px;font-size:12px;color:#7a6a5a;
+  }
+
+  .question-display{
+    text-align:center;font-size:14px;color:#7a6a5a;padding:6px 0;
+    font-style:italic;
+  }
+
+  .footer{text-align:center;padding:20px 0;font-size:11px;color:#aaa090;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="pattern-top"></div>
+<div class="cloud-decoration cloud-1">☁</div>
+<div class="cloud-decoration cloud-2">☁</div>
+<div class="container">
+
+<div class="header">
+  <span class="logo">🔮</span>
+  <h1>没事六一下</h1>
+  <div class="sub">小六壬占卜 · 随时起卦</div>
+</div>
+
+<!-- 表单 -->
+<div id="formSec">
+  <div class="card">
+    <div class="fg">
+      <label>🙏 心中所问</label>
+      <textarea id="question" placeholder="如：今日出行吉凶如何？此事可成否？所求何日得见？" maxlength="200"></textarea>
+      <div class="hint">心诚则灵，默念所问之事</div>
+    </div>
+    <div class="fg">
+      <label>⏰ 占卜时辰</label>
+      <input type="datetime-local" id="calcTime">
+      <div class="hint">默认为当前时刻，亦可自择吉时</div>
+    </div>
+  </div>
+  <button class="btn btn-pri" id="calcBtn" onclick="startCalc()">🔮 起卦</button>
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>掐指一算中<span id="loadDots"></span></p>
+  </div>
+</div>
+
+<!-- 结果 -->
+<div class="result" id="result">
+  <div class="card">
+    <div class="gua-display">
+      <span class="gua-icon" id="rIcon"></span>
+      <div class="gua-name" id="rName"></div>
+      <div class="gua-type" id="rType"></div>
+    </div>
+    <div class="question-display" id="rQuestion"></div>
+    <div class="info-bar" id="rInfo"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📖 卦象详解</div>
+    <div class="gua-detail" id="rDetail"></div>
+  </div>
+
+  <div class="card" style="border-left:3px solid #8b4513;">
+    <div class="gua-shi" id="rShi"></div>
+  </div>
+
+  <button class="btn btn-sec" onclick="resetAll()">🔄 再占一卦</button>
+  <div style="text-align:center;margin-top:8px;font-size:11px;color:#aaa090;">信则灵 · 疑不占 · 占不疑</div>
+</div>
+
+<div class="footer">没事六一下 🔮 小六壬占卜</div>
+</div>
+
+<script>
+const GUA_LIST = [
+  {
+    id:1, name:'大安', icon:'🟢', type:'大吉', typeClass:'ji',
+    desc:'身未动时，主平安。失物尚在，行人有信。凡事和合，病者无妨。',
+    wuxing:'木', fangwei:'东方', yanse:'青、绿',
+    poem:'大安事事昌，求谋在东方，\n失物不远去，行人未动忙。\n宅舍保安康，病者主无妨，\n将军回田野，仔细更推详。',
+    lines:[
+      '📜 <b>掌诀原文</b>：大安者，平安也。身未动时，主失物尚在，行人有信。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '🌳 五行属<b>木</b>，位在<b>东方</b>，数 1、5、7。',
+      '🎨 吉色：<b>青色、绿色</b>。',
+      '📍 吉方：<b>东方</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：平稳无波澜，宜守不宜攻。适合深耕手头之事，不宜冒进跳槽或创业。此卦有贵人隐现，不必急于求成。',
+      '❤️ <b>感情</b>：情感关系平稳，单身者需主动才会有进展，已有伴侣者宜多沟通。有旧缘复燃之象。',
+      '💰 <b>财运</b>：正财稳，偏财迟。不宜投机赌博，稳健理财为上。',
+      '🏥 <b>健康</b>：无大碍，但需注意小病拖延。如有不适及早诊治。',
+      '🚗 <b>出行</b>：出行平安，但宜早不宜迟。往东行大吉。',
+      '🔍 <b>寻物</b>：东西没丢远，就在常待的地方。翻翻原处能找到。',
+      '⚖️ <b>诉讼</b>：和为贵，能私下解决就别走公堂。',
+      '👤 <b>寻人</b>：此人未走远，很快就会联系你。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '大安事事昌，求谋在东方。\n失物不远去，行人未动忙。\n宅舍保安康，病者主无妨。\n将军回田野，仔细更推详。',
+    ],
+    aiTpl:'大安卦大吉，主平安稳定。你所问之事目前处于平稳期，不要着急，稳扎稳打就是最好的策略。该来的自然会来，时机到了自然水到渠成。往东方有利，适合穿青色或绿色的衣服增强运势。'
+  },
+  {
+    id:2, name:'留连', icon:'🟡', type:'平（迟滞）', typeClass:'zhong',
+    desc:'卒未归时，主事难成。去者未回，失物在南方。急讨方称心。凡事主迟滞。',
+    wuxing:'水', fangwei:'南方', yanse:'黑、蓝',
+    poem:'留连事难成，求谋日未明，\n官事宜速断，去者未回程。\n失物南方见，急讨方称心，\n更需防口舌，人口且平平。',
+    lines:[
+      '📜 <b>掌诀原文</b>：留连者，滞也。卒未归时，主去者未回，失物在南方，急讨方称心。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '💧 五行属<b>水</b>，位在<b>南方</b>，数 2、6、9。',
+      '🎨 吉色：<b>黑色、蓝色</b>。',
+      '📍 吉方：<b>南方</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：事情推进缓慢，有拖延之象。需要主动去催促，等人是靠不住的。适合等待时机，不宜强行推进。',
+      '❤️ <b>感情</b>：感情有胶着之象，想进一步但总差一口气。需要有人先主动打破僵局。',
+      '💰 <b>财运</b>：钱财有阻滞，应收的款可能延迟。不必太担心，迟早会到。',
+      '🏥 <b>健康</b>：慢性病需要耐心调理，急不得。肠胃方面多留意。',
+      '🚗 <b>出行</b>：出行会有延误会合，做好准备。往南行有利。',
+      '🔍 <b>寻物</b>：往南找。丢了的东西还在，但得多花点时间找。',
+      '⚖️ <b>诉讼</b>：尽量庭外和解，不要拖。拖久了对你没好处。',
+      '👤 <b>寻人</b>：此人暂时不会出现，但也不是消失了，只是时机未到。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '留连事难成，求谋日未明。\n官事宜速断，去者未回程。\n失物南方见，急讨方称心。\n更需防口舌，人口且平平。',
+    ],
+    aiTpl:'留连卦平，主迟滞拖延。你问的事现在有点卡住，但不是没希望。别等着，主动去推一下试试。穿黑色或蓝色衣服可以增强运势。往南方走动也许有转机。'
+  },
+  {
+    id:3, name:'速喜', icon:'🔴', type:'吉', typeClass:'ji',
+    desc:'人便至时，主喜事来临。失物速寻，行人即刻至。凡事迅速，官事吉。',
+    wuxing:'火', fangwei:'南方', yanse:'红、紫',
+    poem:'速喜喜来临，求财向南行，\n失物申午见，行人路上寻。\n官事有福德，病者无祸侵，\n田宅六畜吉，行人有信音。',
+    lines:[
+      '📜 <b>掌诀原文</b>：速喜者，喜也。人便至时，主喜事临门，失物速寻，行人即刻至。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '🔥 五行属<b>火</b>，位在<b>南方</b>，数 3、6、9。',
+      '🎨 吉色：<b>红色、紫色</b>。',
+      '📍 吉方：<b>南方</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：有喜讯、有进展，事情比你想象中来得快。适合抓住机会主动出击。签约、谈合作都顺利。',
+      '❤️ <b>感情</b>：桃花运不错，容易遇到心仪的人或收到对方的表白。已有伴侣者感情升温。',
+      '💰 <b>财运</b>：来财迅速，偏财运旺。适合把握短期机会，但见好就收。',
+      '🏥 <b>健康</b>：身体问题会快速好转，不必太担心。',
+      '🚗 <b>出行</b>：出行顺利，旅途愉快。往南行大吉。',
+      '🔍 <b>寻物</b>：赶紧找，还找得到。在比较明亮或显眼的位置。',
+      '⚖️ <b>诉讼</b>：运势有利，能较快解决。',
+      '👤 <b>寻人</b>：此人很快就到了，或者马上就会有消息。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '速喜喜来临，求财向南行。\n失物申午见，行人路上寻。\n官事有福德，病者无祸侵。\n田宅六畜吉，行人有信音。',
+    ],
+    aiTpl:'速喜卦大吉！你问的事会有好消息，而且来得很快。最近运气在线，适合主动出击。穿红色或紫色衣服能增强运势。往南方走可能有好事发生。'
+  },
+  {
+    id:4, name:'赤口', icon:'⭕', type:'凶（口舌）', typeClass:'xiong',
+    desc:'官事凶时，主口舌是非。失物急去寻，行人受惊慌。凡事宜防，官事不吉。',
+    wuxing:'金', fangwei:'西方', yanse:'白',
+    poem:'赤口主口舌，官非切要防，\n失物急去寻，行人有惊慌。\n鸡犬多作怪，病者出西方，\n更需防咒诅，恐怕染瘟殃。',
+    lines:[
+      '📜 <b>掌诀原文</b>：赤口者，口舌也。官事凶时，主口舌是非，失物急去寻，行人受惊慌。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '⚜️ 五行属<b>金</b>，位在<b>西方</b>，数 4、7、10。',
+      '🎨 吉色：<b>白色</b>。',
+      '📍 吉方：<b>西方</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：容易遇到口舌是非，职场沟通要格外小心。合同、邮件务必留底。不宜轻易站队。',
+      '❤️ <b>感情</b>：容易因小事争吵，冷静一下再沟通。不要当面说狠话。',
+      '💰 <b>财运</b>：有破财之象，注意被骗或意外支出。投资需谨慎。',
+      '🏥 <b>健康</b>：注意呼吸系统、喉咙、牙齿方面的问题。忌辛辣。',
+      '🚗 <b>出行</b>：出行容易遇到小麻烦，注意交通安全。往西行则吉。',
+      '🔍 <b>寻物</b>：马上去找，往西边或金属物体附近找。迟了就没了。',
+      '⚖️ <b>诉讼</b>：极为不利，尽量庭外和解，不要打官司。',
+      '👤 <b>寻人</b>：此人遇到了一些麻烦，可能会主动联系你求助。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '赤口主口舌，官非切要防。\n失物急去寻，行人有惊慌。\n鸡犬多作怪，病者出西方。\n更需防咒诅，恐怕染瘟殃。',
+    ],
+    aiTpl:'赤口卦凶，主口舌是非。你问的事最近容易遇到争执，说话做事要留个心眼。别冲动回怼，忍一忍就过去了。穿白色衣服可以化解一些不利。往西走可能遇到转机。'
+  },
+  {
+    id:5, name:'小吉', icon:'🟢', type:'大吉', typeClass:'ji',
+    desc:'人来喜时，主万事顺遂。失物在坤方，行人立便至。凡事皆吉，官事有理。',
+    wuxing:'木', fangwei:'西南', yanse:'绿、青',
+    poem:'小吉最吉昌，路上好商量，\n阳人来报喜，失物在坤方。\n行人立便至，交关甚是强，\n凡事皆和合，病者保平安。',
+    lines:[
+      '📜 <b>掌诀原文</b>：小吉者，吉也。人来喜时，主万事顺遂，失物在坤方，行人立便至。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '🌳 五行属<b>木</b>，位在<b>西南</b>方，数 5、7、9。',
+      '🎨 吉色：<b>绿色、青色</b>。',
+      '📍 吉方：<b>西南</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：万事顺遂，合作顺利。有贵人运，谈项目、签合同都容易成。适合大胆去争取机会。',
+      '❤️ <b>感情</b>：桃花旺盛，容易遇到互相喜欢的人。已有伴侣者关系更加甜蜜。',
+      '💰 <b>财运</b>：正财偏财皆旺，容易有意外之财。适合投资或拓展业务。',
+      '🏥 <b>健康</b>：身体状态良好，有小毛病也能很快痊愈。',
+      '🚗 <b>出行</b>：出行大吉，旅途顺利，可能会有意外惊喜。往西南方最佳。',
+      '🔍 <b>寻物</b>：往西南方向找，容易找到。有人帮你收起来了。',
+      '⚖️ <b>诉讼</b>：有利，能顺利解决。',
+      '👤 <b>寻人</b>：此人马上就到，会给你带来好消息。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '小吉最吉昌，路上好商量。\n阳人来报喜，失物在坤方。\n行人立便至，交关甚是强。\n凡事皆和合，病者保平安。',
+    ],
+    aiTpl:'小吉卦大吉！你问的事诸事顺遂，运气站在你这边。放心去做，结果是好的。往西南方向有利，适合穿绿色或青色。可能有贵人出现帮你一把。'
+  },
+  {
+    id:6, name:'空亡', icon:'⚫', type:'大凶', typeClass:'xiong',
+    desc:'事不长久时，主行人有灾殃。失物寻不见，凡事主落空。官事不吉，病者主凶。',
+    wuxing:'土', fangwei:'中央', yanse:'黄',
+    poem:'空亡事不长，阴人多乖张，\n求财无利益，行人有灾殃。\n失物寻不见，官事主刑伤，\n病人逢暗鬼，解禳保安康。',
+    lines:[
+      '📜 <b>掌诀原文</b>：空亡者，落空也。事不长久时，主行人有灾殃，失物寻不见，凡事主落空。',
+      '',
+      '━━━ <b>属性总论</b> ━━━',
+      '🏔️ 五行属<b>土</b>，位在<b>中央</b>，数 4、7、12。',
+      '🎨 吉色：<b>黄色</b>。',
+      '📍 吉方：<b>中央（本地）</b>。',
+      '',
+      '━━━ <b>分项解读</b> ━━━',
+      '💼 <b>事业</b>：事情容易落空，白忙一场。建议缓一缓，不要急于做决定。此时不适合开启新项目。',
+      '❤️ <b>感情</b>：容易有变故，分离之象。如果感情本就不稳，可能会走向结束。不必强求。',
+      '💰 <b>财运</b>：不宜投资，容易血本无归。看紧钱包，减少不必要的开支。',
+      '🏥 <b>健康</b>：一定要重视身体信号，不要硬扛。建议尽早做检查。',
+      '🚗 <b>出行</b>：不利出行，容易遇到麻烦。如非必要，建议改期。',
+      '🔍 <b>寻物</b>：大概率找不回来了，做好心理准备。',
+      '⚖️ <b>诉讼</b>：大凶，极不利。尽量避免。',
+      '👤 <b>寻人</b>：此人暂时联系不上，可能需要通过第三方打听消息。',
+      '',
+      '━━━ <b>诗曰</b> ━━━',
+      '空亡事不长，阴人多乖张。\n求财无利益，行人有灾殃。\n失物寻不见，官事主刑伤。\n病人逢暗鬼，解禳保安康。',
+    ],
+    aiTpl:'空亡卦大凶，主落空。你问的事现在可能不是最好的时机，容易白费力气。建议缓一缓，不要硬上。穿黄色衣服可以稍微化解。有些事情放下了反而轻松。'
+  }
+];
+
+const SHI_CHEN = [
+  {name:'子时', range:'23-01', h:[23,0]},{name:'丑时', range:'01-03', h:[1,2]},
+  {name:'寅时', range:'03-05', h:[3,4]},{name:'卯时', range:'05-07', h:[5,6]},
+  {name:'辰时', range:'07-09', h:[7,8]},{name:'巳时', range:'09-11', h:[9,10]},
+  {name:'午时', range:'11-13', h:[11,12]},{name:'未时', range:'13-15', h:[13,14]},
+  {name:'申时', range:'15-17', h:[15,16]},{name:'酉时', range:'17-19', h:[17,18]},
+  {name:'戌时', range:'19-21', h:[19,20]},{name:'亥时', range:'21-23', h:[21,22]},
+];
+
+function getShiChen(hour){
+  for(const sc of SHI_CHEN) if(sc.h.includes(hour)) return sc;
+  return SHI_CHEN[11];
+}
+
+function calcGua(month, day, hour) {
+  let m=month; while(m>6) m-=6;
+  let d=day; while(d>6) d-=6;
+  let hIdx=0;
+  for(let i=0;i<SHI_CHEN.length;i++) if(SHI_CHEN[i].h.includes(hour)){ hIdx=i+1; break; }
+  let h=hIdx; while(h>6) h-=6;
+  let pos=m;
+  pos=(pos+d-1); while(pos>6) pos-=6;
+  pos=(pos+h-1); while(pos>6) pos-=6;
+  return pos;
+}
+
+function setDefaultTime(){
+  const now=new Date();
+  const off=now.getTimezoneOffset()*60000;
+  document.getElementById('calcTime').value=(new Date(Date.now()-off)).toISOString().slice(0,16);
+}
+setDefaultTime();
+
+function startCalc(){
+  const q=document.getElementById('question').value.trim()||'心中所问';
+  const ts=document.getElementById('calcTime').value;
+  if(!ts){alert('请选择占卜时辰');return}
+  const dt=new Date(ts);
+  const m=dt.getMonth()+1, d=dt.getDate(), hh=dt.getHours();
+
+  document.getElementById('formSec').classList.add('hidden');
+  document.getElementById('loading').classList.add('show');
+  let dot='';
+  const iv=setInterval(()=>{dot=dot.length>=6?'':dot+'.';document.getElementById('loadDots').textContent=dot;},300);
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    document.getElementById('loading').classList.remove('show');
+    const idx=calcGua(m,d,hh)-1;
+    const gua=GUA_LIST[idx];
+    const sc=getShiChen(hh);
+
+    document.getElementById('rIcon').textContent=gua.icon;
+    document.getElementById('rName').textContent=gua.name;
+    const te=document.getElementById('rType');
+    te.textContent=gua.type;
+    te.className='gua-type '+gua.typeClass;
+
+    document.getElementById('rQuestion').textContent='「'+q+'」';
+    document.getElementById('rInfo').innerHTML='<span>📅 '+m+'月'+d+'日</span><span>⏰ '+sc.name+'</span>';
+
+    let dh='';
+    gua.lines.forEach(l=>{dh+='<div class="line">'+l+'</div>';});
+    document.getElementById('rDetail').innerHTML=dh;
+
+    const qs=q.length>10?q.slice(0,10)+'…':q;
+    const ai='关于「'+qs+'」——<br><br>'+gua.aiTpl+'<br><br>—— 没事六一下 · 小六壬 🔮';
+    document.getElementById('rShi').innerHTML='<div class="label">✨ 合你所问</div>'+ai;
+
+    document.getElementById('result').classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  },1200);
+}
+
+function resetAll(){
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('formSec').classList.remove('hidden');
+  setDefaultTime();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

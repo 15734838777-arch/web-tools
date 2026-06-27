@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>摇骰子 · 酒桌游戏</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,'PingFang SC',sans-serif;
+    background:linear-gradient(180deg,#1a1a2e,#0d0d1a);
+    color:#e0d8ff;min-height:100vh;min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  .container{max-width:420px;width:100%;padding:12px;flex:1;display:flex;flex-direction:column;position:relative;}
+
+  .header{text-align:center;padding:14px 0 6px}
+  .header h1{font-size:28px;font-weight:900;background:linear-gradient(135deg,#ffd700,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .sub{color:#666688;font-size:12px;margin-top:2px}
+
+  /* 模式和骰子数 */
+  .bar{display:flex;gap:5px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+  .tag{
+    padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.03);color:#8888aa;font-size:12px;
+    cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .tag.on{background:rgba(255,215,0,.1);border-color:#ffd700;color:#ffd700}
+  .tag:active{transform:scale(.93)}
+
+  /* ====== 骰盅区域 ====== */
+  .cup-area{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;perspective:800px;min-height:280px;
+  }
+
+  /* ====== 骰子容器（在骰盅底下） ====== */
+  .dice-box{
+    display:flex;gap:10px;justify-content:center;align-items:center;
+    flex-wrap:wrap;position:absolute;z-index:5;
+    min-height:100px;bottom:50px;
+  }
+
+  /* 骰盅罩子 - 扣在上面盖住骰子 */
+  .cup{
+    position:absolute;z-index:20;
+    width:280px;height:150px;
+    background:linear-gradient(180deg,#3a3028,#1a1510);
+    border:2px solid #5a4a3a;
+    border-radius:50%/60% 60% 20% 20%;
+    bottom:30px;
+    transform-origin:bottom center;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:
+      0 10px 40px rgba(0,0,0,.5),
+      inset 0 -10px 30px rgba(0,0,0,.4);
+    pointer-events:none;
+    overflow:hidden;
+  }
+  /* 骰盅口沿 */
+  .cup::before{
+    content:'';position:absolute;bottom:-4px;
+    width:100%;height:14px;
+    background:#2a221a;
+    border-radius:50%;
+    border:1px solid #5a4a3a;
+  }
+  /* 骰盅顶部纹理 */
+  .cup::after{
+    content:'🎲';position:absolute;top:30px;
+    font-size:28px;opacity:.15;
+  }
+  /* 骰盅举起状态 - 完全露出骰子 */
+  .cup.up{
+    transform:translateY(-180px) scale(.9);
+    opacity:.6;
+  }
+  /* 骰盅抖动 */
+  .cup.shaking{
+    animation:shakeCup .1s infinite;
+  }
+  @keyframes shakeCup{
+    0%{transform:translateY(-8px) rotate(-3deg)}
+    20%{transform:translateY(6px) rotate(2deg)}
+    40%{transform:translateY(-5px) rotate(-1deg)}
+    60%{transform:translateY(4px) rotate(4deg)}
+    80%{transform:translateY(-6px) rotate(-2deg)}
+    100%{transform:translateY(-8px) rotate(-3deg)}
+  }
+
+  .cup-label{
+    color:rgba(180,160,130,.15);font-size:11px;letter-spacing:4px;
+    margin-top:40px;user-select:none;position:relative;z-index:1;
+  }
+
+  /* ====== 3D 骰子 ====== */
+  .dice-wrap{
+    width:70px;height:70px;perspective:400px;
+    transition:all .3s;
+  }
+  .dice-c4 .dice-wrap{width:60px;height:60px;}
+  .dice-c5 .dice-wrap{width:54px;height:54px;}
+
+  .dice{
+    width:100%;height:100%;position:relative;
+    transform-style:preserve-3d;
+    transition:transform .8s cubic-bezier(.34,1.56,.64,1);
+    border-radius:10px;
+  }
+  .dice.spin{
+    animation:diceSpin .15s infinite linear;
+  }
+  @keyframes diceSpin{
+    0%{transform:rotateX(0deg) rotateY(0deg)}
+    25%{transform:rotateX(90deg) rotateY(45deg)}
+    50%{transform:rotateX(180deg) rotateY(90deg)}
+    75%{transform:rotateX(270deg) rotateY(180deg)}
+    100%{transform:rotateX(360deg) rotateY(360deg)}
+  }
+
+  /* 骰子各面 */
+  .df{
+    position:absolute;width:100%;height:100%;
+    backface-visibility:hidden;
+    background:#f5f0e8;
+    border-radius:10px;
+    border:1px solid rgba(180,160,130,.15);
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    grid-template-rows:1fr 1fr 1fr;
+    place-items:center;
+    padding:8px;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.06);
+  }
+  .dice-c4 .df{padding:6px;}
+  .dice-c5 .df{padding:5px;}
+
+  .df .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #3a2a1a, #1a1a2e);
+    box-shadow:inset 0 2px 3px rgba(0,0,0,.3);
+  }
+  .dice-c4 .df .dot{width:10px;height:10px;}
+  .dice-c5 .df .dot{width:8px;height:8px;}
+  .df .e{visibility:hidden;}
+
+  /* 六个面 */
+  .df-1{transform:translateZ(35px)}
+  .df-2{transform:rotateX(180deg) translateZ(35px)}
+  .df-3{transform:rotateY(-90deg) translateZ(35px)}
+  .df-4{transform:rotateY(90deg) translateZ(35px)}
+  .df-5{transform:rotateX(90deg) translateZ(35px)}
+  .df-6{transform:rotateX(-90deg) translateZ(35px)}
+
+  .dice-c4 .df-1{transform:translateZ(30px)}
+  .dice-c4 .df-2{transform:rotateX(180deg) translateZ(30px)}
+  .dice-c4 .df-3{transform:rotateY(-90deg) translateZ(30px)}
+  .dice-c4 .df-4{transform:rotateY(90deg) translateZ(30px)}
+  .dice-c4 .df-5{transform:rotateX(90deg) translateZ(30px)}
+  .dice-c4 .df-6{transform:rotateX(-90deg) translateZ(30px)}
+
+  .dice-c5 .df-1{transform:translateZ(27px)}
+  .dice-c5 .df-2{transform:rotateX(180deg) translateZ(27px)}
+  .dice-c5 .df-3{transform:rotateY(-90deg) translateZ(27px)}
+  .dice-c5 .df-4{transform:rotateY(90deg) translateZ(27px)}
+  .dice-c5 .df-5{transform:rotateX(90deg) translateZ(27px)}
+  .dice-c5 .df-6{transform:rotateX(-90deg) translateZ(27px)}
+
+  /* 结果文字 */
+  .result-box{text-align:center;padding:6px 0;position:relative;z-index:20}
+  .rt{font-size:16px;font-weight:700;color:#ffd700;min-height:24px;}
+  .rs{font-size:13px;color:#8888aa;min-height:18px;}
+
+  /* 按钮 */
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;position:relative;z-index:20}
+  .btn{
+    padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn-pri{background:linear-gradient(135deg,#ffd700,#ff6b35);color:#1a1a2e;box-shadow:0 3px 14px rgba(255,215,0,.15);}
+  .btn-sec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#9999bb;}
+
+  /* 历史 */
+  .hist{background:rgba(255,255,255,.02);border-radius:8px;padding:8px;margin-top:4px;max-height:70px;overflow-y:auto;position:relative;z-index:20}
+  .hist-t{font-size:11px;color:#555577;margin-bottom:3px}
+  .hist-item{display:inline-block;background:rgba(255,255,255,.04);padding:1px 8px;border-radius:5px;font-size:12px;margin:1px;color:#8888aa;}
+
+  .footer{text-align:center;padding:12px 0;font-size:11px;color:#444466;position:relative;z-index:20}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎲 摇骰子</h1>
+    <div class="sub">酒桌神器 · 适可而止</div>
+  </div>
+
+  <!-- 模式 -->
+  <div class="bar" id="modeBar">
+    <div class="tag on" data-m="normal">🎲 普通</div>
+    <div class="tag" data-m="drink">🍺 喝酒</div>
+    <div class="tag" data-m="truth">🤫 真心话</div>
+    <div class="tag" data-m="dare">🔥 大冒险</div>
+  </div>
+
+  <!-- 骰子数 -->
+  <div class="bar" id="countBar">
+    <div class="tag" data-c="1">1</div>
+    <div class="tag on" data-c="2">2</div>
+    <div class="tag" data-c="3">3</div>
+    <div class="tag" data-c="4">4</div>
+    <div class="tag" data-c="5">5</div>
+  </div>
+
+  <!-- 骰盅 + 骰子 -->
+  <div class="cup-area" id="cupArea">
+    <div class="dice-box" id="diceBox"></div>
+    <div class="cup" id="cup"><div class="cup-label">⚅ ⚄ ⚃</div></div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="result-box">
+    <div class="rt" id="rText">👆 摇一摇</div>
+    <div class="rs" id="rSub"></div>
+  </div>
+
+  <!-- 按钮 -->
+  <div class="btn-row">
+    <button class="btn btn-pri" onclick="shake()">🎲 摇！</button>
+    <button class="btn btn-sec" onclick="toggleCup()" id="cupBtn">👀 看</button>
+  </div>
+
+  <!-- 历史 -->
+  <div class="hist" id="histBox" style="display:none">
+    <div class="hist-t">📋 记录</div>
+    <div id="histList"></div>
+  </div>
+
+  <div class="footer">酒桌神器 · 玩归玩别上头</div>
+</div>
+
+<script>
+// ===== 数据 =====
+let mode='normal', count=2, vals=[1,1], hist=[], rolling=false, cupUp=false;
+
+// 骰子点阵 (3x3 grid, 0-indexed)
+const DOTS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+
+// 3D旋转角度 (让目标面朝前)
+const ROTATIONS={
+  1:'rotateX(0deg) rotateY(0deg)',
+  2:'rotateX(180deg) rotateY(0deg)',
+  3:'rotateY(90deg) rotateX(0deg)',
+  4:'rotateY(-90deg) rotateX(0deg)',
+  5:'rotateX(-90deg) rotateY(0deg)',
+  6:'rotateX(90deg) rotateY(0deg)',
+};
+
+const DRINK_RULES={
+  2:'🍺 你喝1杯',3:'🍺 右边喝1杯',4:'🍺 左边喝1杯',
+  5:'🍺 全场喝1杯',6:'🍺 你喝2杯',7:'🍺 指定一人喝1杯',
+  8:'🍺 左边喝2杯',9:'🍺 右边喝2杯',10:'🍺 全场喝2杯',
+  11:'🍺 自己喝3杯！',12:'🎉 全场喝3杯！！',
+};
+const TRUTH=[
+  '最近一次撒谎是什么事？','在场你最想亲谁？','银行卡余额多少？',
+  '做过最丢人的事是啥？','微信最近删了谁的聊天记录？',
+  '上一次哭是因为啥？','恋爱中最渣的操作？','有没有喜欢过朋友的对象？',
+  '做过最疯狂的事？','现在有喜欢的人吗？是谁？',
+  '上一次接吻是啥时候？','手机密码多少？',
+];
+const DARE=[
+  '🔥 给微信第5人打电话说"我爱你"',
+  '🔥 学动物叫10秒','🔥 喝一杯混酒',
+  '🔥 发朋友圈：我是猪🐷','🔥 跟右边的人对视10秒',
+  '🔥 表演一个电影让猜','🔥 喝一杯+10个俯卧撑',
+  '🔥 手机给左边发一条消息','🔥 单脚喝完这杯',
+  '🔥 录一段舞蹈发群里','🔥 选一个人喝交杯酒',
+  '🔥 闭眼让别人喂你喝','🔥 给你前任发"我想你了"',
+  '🔥 在场每人敬一杯',
+];
+
+// ===== 渲染 =====
+function dotHTML(n){
+  const p = DOTS[n]||[4];
+  let h='';
+  for(let i=0;i<9;i++) h+=`<div class="dot${p.includes(i)?'':' e'}"></div>`;
+  return h;
+}
+
+function buildDice(idx,val){
+  const w=document.getElementById('diceBox');
+  // 如果已有就更新，否则创建
+  let el=document.getElementById('d'+idx);
+  if(!el){
+    el=document.createElement('div');el.className='dice-wrap';el.id='d'+idx;
+    const inner=document.createElement('div');inner.className='dice';
+    inner.id='di'+idx;
+    // 6个面
+    for(let f=1;f<=6;f++){
+      const face=document.createElement('div');
+      face.className='df df-'+f;
+      face.innerHTML=dotHTML(f);
+      inner.appendChild(face);
+    }
+    el.appendChild(inner);
+    w.appendChild(el);
+  }
+  const inner=document.getElementById('di'+idx);
+  inner.style.transform=ROTATIONS[val]||'';
+}
+
+function rebuildAll(){
+  document.getElementById('diceBox').innerHTML='';
+  document.getElementById('diceBox').className='dice-box'+(count>=4?' dice-c'+count:'');
+  for(let i=0;i<count;i++){
+    vals[i]=vals[i]||1;
+    buildDice(i,vals[i]);
+  }
+}
+
+function updateResult(){
+  const total=vals.reduce((a,b)=>a+b,0);
+  const rt=document.getElementById('rText');
+  const rs=document.getElementById('rSub');
+  if(cupUp){
+    if(mode==='normal'){
+      rt.textContent=`🎲 ${vals.join(' + ')} = ${total}`;
+      rs.textContent=total>=10?'🔥 手气旺！':total<=4?'🤏 小了':'👌 还行';
+    }else if(mode==='drink'){
+      rt.textContent=`🎲 ${total}点！`;
+      rs.textContent=DRINK_RULES[total]||'🍺 喝半杯';
+    }else if(mode==='truth'){
+      rt.textContent=`🤫 问题 ${total}`;
+      rs.textContent=TRUTH[(total-1)%TRUTH.length];
+    }else{
+      rt.textContent=`🔥 挑战 ${total}`;
+      rs.textContent=DARE[(total-1)%DARE.length];
+    }
+  }else{
+    rt.textContent='🔇 骰盅盖着';
+    rs.textContent='点「摇！」开始';
+  }
+}
+
+// ===== 交互 =====
+function shake(){
+  if(rolling) return;
+  rolling=true;
+  liftCup(false);
+  document.getElementById("diceBox").style.opacity="0";
+
+  // 骰盅抖动
+  const cup=document.getElementById('cup');
+  cup.classList.add('shaking');
+
+  // 骰子旋转
+  for(let i=0;i<count;i++){
+    const di=document.getElementById('di'+i);
+    if(di) di.classList.add('spin');
+  }
+
+  let tick=0;
+  const iv=setInterval(()=>{
+    for(let i=0;i<count;i++){
+      const v=Math.floor(Math.random()*6)+1;
+      const di=document.getElementById('di'+i);
+      if(di) di.style.transform=ROTATIONS[v]||'';
+    }
+    tick++;
+    if(tick>12){
+      clearInterval(iv);
+      // 最终落定
+      for(let i=0;i<count;i++){
+        vals[i]=Math.floor(Math.random()*6)+1;
+        const di=document.getElementById('di'+i);
+        if(di){
+          di.classList.remove('spin');
+          di.style.transform=ROTATIONS[vals[i]]||'';
+        }
+      }
+      cup.classList.remove('shaking');
+      rolling=false;
+      addHist();
+      // 自动揭盅
+      setTimeout(()=>liftCup(true),300);
+    }
+  },100);
+}
+
+function liftCup(show){
+  const cup=document.getElementById('cup');
+  cupUp=show;
+  cup.classList.toggle('up',show);
+  document.getElementById('diceBox').style.opacity=show?'1':'0';
+  document.getElementById('cupBtn').textContent=show?'🔇 盖':'👀 看';
+  updateResult();
+}
+
+function toggleCup(){
+  liftCup(!cupUp);
+}
+
+// ===== 模式/骰子数切换 =====
+document.getElementById('modeBar').addEventListener('click',e=>{
+  const t=e.target.closest('.tag');
+  if(!t||!t.dataset.m) return;
+  document.querySelectorAll('#modeBar .tag').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  mode=t.dataset.m;
+  updateResult();
+});
+
+document.getElementById('countBar').addEventListener('click',e=>{
+  const t=e.target.closest('.tag');
+  if(!t||!t.dataset.c) return;
+  document.querySelectorAll('#countBar .tag').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  count=parseInt(t.dataset.c);
+  vals=new Array(count).fill(1);
+  rebuildAll();
+  liftCup(false);
+  document.getElementById("diceBox").style.opacity="0";
+});
+
+function addHist(){
+  const total=vals.reduce((a,b)=>a+b,0);
+  hist.unshift(vals.join('-')+'='+total);
+  if(hist.length>20) hist.pop();
+  document.getElementById('histBox').style.display='block';
+  document.getElementById('histList').innerHTML=hist.map(h=>`<span class="hist-item">${h}</span>`).join('');
+}
+
+// ===== 手机摇一摇 =====
+let lastSh=0;
+window.addEventListener('devicemotion',e=>{
+  if(!e.acceleration) return;
+  const a=Math.abs(e.acceleration.x)+Math.abs(e.acceleration.y)+Math.abs(e.acceleration.z);
+  const n=Date.now();
+  if(a>35&&n-lastSh>1500){lastSh=n;shake();}
+});
+
+// 空格
+document.addEventListener('keydown',e=>{if(e.key===' '&&e.target===document.body){e.preventDefault();shake();}});
+
+// ===== 启动 =====
+rebuildAll();
+liftCup(false);
+</script>
+</body>
+</html>
